@@ -1,35 +1,39 @@
-name: Kompilacja Pluginu Paper 1.21.4
+
+name: Build Paper Plugin 1.21.4
 
 on:
   push:
-    branches: [ main, master ]
+    branches:
+      - main
   pull_request:
-    branches: [ main, master ]
+    branches:
+      - main
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Pobierz kod repozytorium
+      - name: Pobieranie projektu
         uses: actions/checkout@v4
 
-      - name: Skonfiguruj Java 21
+      - name: Instalacja Java 21
         uses: actions/setup-java@v4
         with:
+          distribution: temurin
           java-version: '21'
-          distribution: 'temurin'
-          cache: 'maven'
+          cache: maven
 
-      - name: Kompilacja Maven (clean package)
-        run: mvn -B clean package
+      - name: Budowanie pluginu Maven
+        run: mvn clean package -B
 
-      - name: Prześlij skompilowany plik .jar
+      - name: Pobieranie gotowego pluginu
         uses: actions/upload-artifact@v4
         with:
-          name: PaperPlugin-1.21.4
-          path: |
-            target/*.jar
-            !target/original-*.jar
+          name: Paper-Plugin-1.21.4
+          path: target/*.jar
           if-no-files-found: error
