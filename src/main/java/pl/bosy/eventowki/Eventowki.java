@@ -422,28 +422,30 @@ public class Eventowki extends JavaPlugin implements Listener {
             s.sendMessage(Component.text("Ustawiono czas", NamedTextColor.GREEN));
             return true;
         }
-        ItemStack item = create(args[0].toLowerCase(Locale.ROOT));
-        Player target = s instanceof Player pl ? pl : null;
-        long ms = 0;
-        if (args.length == 2) {
-            long parsed = parseTime(args[1]);
-            if (parsed >= 0) ms = parsed;
-            else target = getServer().getPlayerExact(args[1]);
-        } else if (args.length == 3) {
-            target = getServer().getPlayerExact(args[1]);
-            ms = parseTime(args[2]);
-        }
+       
         if (target == null || item == null || ms < 0) return false;
+
         setTime(item, ms);
         setKills(item, Math.max(kills, 0));
-        target.getInventory().addItem(item).values()
-                .forEach(left -> target.getWorld().dropItem(target.getLocation(), left));
-        s.sendMessage(Component.text("Dano eventówkę graczowi " + target.getName(), NamedTextColor.GREEN));
+
+        final Player finalTarget = target;
+
+        finalTarget.getInventory().addItem(item).values()
+                .forEach(left -> finalTarget.getWorld()
+                        .dropItem(finalTarget.getLocation(), left));
+
+        s.sendMessage(Component.text(
+                "Dano eventówkę graczowi " + finalTarget.getName(),
+                NamedTextColor.GREEN
+        ));
+
         return true;
     }
 
     @Override
     public List<String> onTabComplete(CommandSender s, Command c, String a, String[] args) {
-        return args.length == 1 ? List.of("boss", "tworca", "sakura", "rog", "miecz", "czas", "kille") : null;
+        return args.length == 1
+                ? List.of("boss", "tworca", "sakura", "rog", "miecz", "czas", "kille")
+                : null;
     }
 }
