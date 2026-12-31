@@ -1,0 +1,11 @@
+name: BosyEventowki
+version: "1.0"
+main: pl.bosy.eventowki.Eventowki
+api-version: "1.21.4"
+commands:
+  eventowka:
+    usage: /eventowka <boss|tworca|sakura|rog|miecz> [gracz] [2h|2d|2lata|nazawsze] [kille:999] lub czas <ile> lub kille <ile>
+    permission: eventowki.admin
+permissions:
+  eventowki.admin:
+    default: op

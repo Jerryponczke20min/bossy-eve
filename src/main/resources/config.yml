@@ -1,0 +1,14 @@
+rog:
+  cooldown-sekundy: 90
+  zasieg: 12
+  odrzut: 1.4
+  efekt-na-wrogach-sekundy: 5
+  odpornosc-gracza-sekundy: 10
+  nietykalnosc-sekundy: 5
+  bonus-obrazen: 6.0
+miecz:
+  kille-do-ulepszenia: 1000
+  licz-moby: false
+korona:
+  kille-do-boosta: 1000
+  boost-minuty: 120
