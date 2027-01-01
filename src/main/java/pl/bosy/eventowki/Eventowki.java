@@ -80,7 +80,7 @@ public class Eventowki extends JavaPlugin implements Listener {
             case "tworca" -> crown(id, "Korona Twórcy", NamedTextColor.AQUA, 3, "korona_tworcy",
                     "Siła I, Szybkość II, Szczęście I", "Eventówka");
             case "sakura" -> crown(id, "Korona Sakury", NamedTextColor.LIGHT_PURPLE, 3, "korona_sakury",
-                    "Szybkość II, Regeneracja I, Szczęście I", "Eventówka");
+                    "Siła I, Szybkość II, Regeneracja I, Szczęście I", "Eventówka");
             case "rog" -> {
                 ItemStack item = new ItemStack(Material.GOAT_HORN);
                 MusicInstrumentMeta meta = (MusicInstrumentMeta) item.getItemMeta();
@@ -130,6 +130,7 @@ public class Eventowki extends JavaPlugin implements Listener {
                     give(p, PotionEffectType.LUCK, 1);
                 }
                 case "sakura" -> {
+                    give(p, PotionEffectType.STRENGTH, 1);
                     give(p, PotionEffectType.SPEED, 2);
                     give(p, PotionEffectType.LUCK, 1);
                     regen(p);
@@ -288,7 +289,6 @@ public class Eventowki extends JavaPlugin implements Listener {
     // czy boost trwa; po jego koncu zeruje licznik i opis
     private boolean boosted(Player p) {
         ItemStack helmet = p.getInventory().getHelmet();
-        if (helmet == null || helmet.getType().isAir() || !"boss".equals(type(helmet))) return false;
         if (boostActive(helmet)) return true;
         if (helmet.getItemMeta().getPersistentDataContainer().has(boostKey, PersistentDataType.LONG)) {
             setKills(helmet, 0);
@@ -395,85 +395,56 @@ public class Eventowki extends JavaPlugin implements Listener {
     public boolean onCommand(CommandSender s, Command c, String label, String[] args) {
         int kills = -1;
         List<String> rest = new ArrayList<>();
-
         for (String arg : args) {
             if (arg.toLowerCase(Locale.ROOT).startsWith("kille:")) {
                 kills = parseKills(arg.substring(6));
                 if (kills < 0) return false;
-            } else {
-                rest.add(arg);
-            }
+            } else rest.add(arg);
         }
-
         args = rest.toArray(new String[0]);
         if (args.length == 0 || args.length > 3) return false;
-
-        // /eventowka kille <ile>
+        // /eventowka kille <ile> - ustawia licznik w trzymanym mieczu/koronie
         if (args[0].equalsIgnoreCase("kille")) {
             int n = args.length == 2 ? parseKills(args[1]) : -1;
             if (!(s instanceof Player pl) || n < 0) return false;
-
             ItemStack held = pl.getInventory().getItemInMainHand();
             if (!"miecz".equals(type(held)) && !"boss".equals(type(held))) return false;
-
             setKills(held, n);
             s.sendMessage(Component.text("Ustawiono kille", NamedTextColor.GREEN));
             return true;
         }
-
-        // /eventowka czas <ile>
+        // /eventowka czas <ile> - zmienia czas przedmiotu w rece
         if (args[0].equalsIgnoreCase("czas")) {
             long ms = args.length == 2 ? parseTime(args[1]) : -1;
             if (!(s instanceof Player pl) || ms < 0) return false;
-
             ItemStack held = pl.getInventory().getItemInMainHand();
             if (type(held) == null) return false;
-
             setTime(held, ms);
             s.sendMessage(Component.text("Ustawiono czas", NamedTextColor.GREEN));
             return true;
         }
-
-        // /eventowka <typ> [czas] albo /eventowka <typ> <gracz> [czas]
         ItemStack item = create(args[0].toLowerCase(Locale.ROOT));
         Player target = s instanceof Player pl ? pl : null;
-        long ms = 0L;
-
+        long ms = 0;
         if (args.length == 2) {
             long parsed = parseTime(args[1]);
-            if (parsed >= 0) {
-                ms = parsed;
-            } else {
-                target = getServer().getPlayerExact(args[1]);
-            }
+            if (parsed >= 0) ms = parsed;
+            else target = getServer().getPlayerExact(args[1]);
         } else if (args.length == 3) {
             target = getServer().getPlayerExact(args[1]);
             ms = parseTime(args[2]);
         }
-
         if (target == null || item == null || ms < 0) return false;
-
         setTime(item, ms);
         setKills(item, Math.max(kills, 0));
-
-        final Player finalTarget = target;
-        final ItemStack finalItem = item;
-
-        finalTarget.getInventory().addItem(finalItem).values()
-                .forEach(left -> finalTarget.getWorld()
-                        .dropItem(finalTarget.getLocation(), left));
-
-        s.sendMessage(Component.text(
-                "Dano eventówkę graczowi " + finalTarget.getName(),
-                NamedTextColor.GREEN
-        ));
+        target.getInventory().addItem(item).values()
+                .forEach(left -> target.getWorld().dropItem(target.getLocation(), left));
+        s.sendMessage(Component.text("Dano eventówkę graczowi " + target.getName(), NamedTextColor.GREEN));
         return true;
     }
 
     @Override
     public List<String> onTabComplete(CommandSender s, Command c, String a, String[] args) {
-        return args.length == 1
-                ? List.of("boss", "tworca", "sakura", "rog", "miecz", "czas", "kille")
-                : null;
+        return args.length == 1 ? List.of("boss", "tworca", "sakura", "rog", "miecz", "czas", "kille") : null;
     }
 }
